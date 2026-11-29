@@ -17,7 +17,7 @@ PBKDF2_ITERATIONS = 210_000
 TOKEN_BYTES = 32
 PASSWORD_MIN = 6
 PASSWORD_MAX = 128
-USERNAME_RE = re.compile(r"^\S{2,32}$")
+USERNAME_RE = re.compile(r"^[^\s](?:.*[^\s])?$", re.UNICODE)
 
 
 class AuthError(Exception):
@@ -81,8 +81,17 @@ def _validate_password(password: str) -> None:
 
 def _validate_username(username: str) -> str:
     name = str(username or "").strip()
-    if not USERNAME_RE.fullmatch(name):
-        raise AuthError("invalid_username", 400, "username must be 2-32 non-space chars")
+    # 2–32 个 Unicode 字符；允许中文、字母、数字和中间空格，不允许控制字符。
+    if (
+        not (2 <= len(name) <= 32)
+        or not USERNAME_RE.fullmatch(name)
+        or any(ord(char) < 32 for char in name)
+    ):
+        raise AuthError(
+            "invalid_username",
+            400,
+            "username must be 2-32 characters (Chinese and inner spaces are allowed)",
+        )
     return name
 
 

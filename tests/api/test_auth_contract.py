@@ -147,3 +147,21 @@ def test_audio_query_token_is_accepted(api_client, auth_env, auth_headers):
     # 资源不存在应为 404；关键是不因鉴权被拒。
     assert with_header.status_code != 401
     assert with_query.status_code != 401
+
+
+def test_chinese_usernames_register_and_login(api_client, auth_env):
+    for username in ("纯中文用户", "月筝 Ling", "测试用户42"):
+        registered = _register(api_client, username=username)
+        data = registered.json()
+        assert registered.status_code == 200, data
+        assert data["ok"] is True
+        assert data["username"] == username
+
+        login = api_client.post(
+            "/auth/login",
+            json={"username": username, "password": "secret123"},
+        )
+        login_data = login.json()
+        assert login.status_code == 200, login_data
+        assert login_data["ok"] is True
+        assert login_data["user_id"] == data["user_id"]
