@@ -10,6 +10,19 @@ from aiagent.evaluation.semantic import GOLD_REVIEW_PROMPT, JudgeError
 from scripts import calibrate_evaluation_judge as calibration
 from tests.unit.test_evaluation_judge_protocol import provider, response
 
+_ARTIFACTS = tuple(
+    calibration.CALIBRATION.with_name(name)
+    for name in (
+        "judge-readiness-position-20261102.json",
+        "judge-boundary-calibration-20261101.json",
+    )
+)
+
+pytestmark = pytest.mark.skipif(
+    not all(path.exists() for path in _ARTIFACTS),
+    reason="docs/quality 评测产物已按隐私要求移出版本库，相关用例跳过",
+)
+
 
 def references():
     return {"version": "judge-adjudication-calibration-v1", "status": "agent_labeled",

@@ -19,6 +19,11 @@ from scripts.build_adjudicated_regression import (
     write_new,
 )
 
+pytestmark = pytest.mark.skipif(
+    not (CALIBRATION.exists() and REVIEW.exists()),
+    reason="docs/quality 评测产物已按隐私要求移出版本库，相关用例跳过",
+)
+
 
 @pytest.fixture(autouse=True)
 def no_network(monkeypatch):

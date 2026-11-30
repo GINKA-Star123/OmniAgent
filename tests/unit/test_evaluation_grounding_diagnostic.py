@@ -10,6 +10,11 @@ from scripts import diagnose_judge_grounding as diagnostic
 from scripts.build_adjudicated_regression import sha
 from tests.unit.test_evaluation_judge_protocol import provider, response
 
+pytestmark = pytest.mark.skipif(
+    not diagnostic.REFERENCES.exists(),
+    reason="docs/quality 评测产物已按隐私要求移出版本库，相关用例跳过",
+)
+
 
 @pytest.fixture
 def rows(tmp_path):
