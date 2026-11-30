@@ -3,6 +3,22 @@ from __future__ import annotations
 from aiagent.graphs.graph_model import PlannerInferenceOutput
 
 
+DEFAULT_REPLY_INSTRUCTION = (
+    "以用户当前原话和真实对话历史为准，直接回应具体内容。"
+    "闲聊可简短接话；明确提问先回答；只想倾诉时先听，不强加建议；"
+    "用户要结束就简短收住。语气遵循角色，不固定反问、总结或自我介绍，"
+    "不猜测未提供的事实，不声称记忆已保存。"
+)
+
+USER_RECALL_REPLY_INSTRUCTION = (
+    "用户在问你知不知道或记不记得他自己的具体信息。按这轮实际所问回答："
+    "从对话、短期摘要或可用记忆中找用户明确说过或确认过的对应细节，当前纠正优先。"
+    "有依据就直接答；没有就自然说还不知道，不把角色此前的猜测、物品线索或用户笑着接话当作确认，"
+    "也不把问知不知道答成再猜一次。语气按角色，不解释后台机制或声称已永久保存；"
+    "用户另有明确要求时继续完成，包括指定格式。"
+)
+
+
 class PlannerNormalizer:
     ALLOWED_STRATEGIES = {
         "chat",
@@ -53,7 +69,7 @@ class PlannerNormalizer:
         if confidence > 1.0:
             confidence = 1.0
 
-        reply_instruction = output.reply_instruction.strip() or "自然接住当前输入，给出符合角色口吻的实时回复。"
+        reply_instruction = output.reply_instruction.strip() or DEFAULT_REPLY_INSTRUCTION
         reasoning = output.reasoning.strip() or "planner_model_normalized"
 
         return PlannerInferenceOutput(

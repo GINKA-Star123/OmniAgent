@@ -150,7 +150,7 @@ class StateLLMService:
             intent="chat",
             topic="general",
             motion_hint="idle",
-            context_summary="当前输入需要常规回复。",
+            context_summary="",
             confidence=0.2,
             reasoning="fallback_state",
         )

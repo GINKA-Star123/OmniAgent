@@ -28,6 +28,9 @@ class PersonaRuntime:
     def build_planner_prompt(self)->str:
         return PersonaPromptBuilder.build_planner_prompt(self.config)
 
+    def build_roleplay_boundary_prompt(self) -> str:
+        return PersonaPromptBuilder.build_roleplay_boundary_prompt(self.config)
+
     def get_default_emotion(self) ->str:
         return self.config.expression.default_emotion
 

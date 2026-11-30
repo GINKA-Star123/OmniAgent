@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from aiagent.graphs.graph_model import StateInferenceOutput
+from aiagent.graphs.graph_model import USER_RECALL_INTENT, StateInferenceOutput
 
 
 class StateNormalizer:
     ALLOWED_EMOTIONS = {"neutral", "happy", "excited", "calm", "angry", "sad"}
-    ALLOWED_INTENTS = {"chat", "comfort", "question", "continuation", "memory", "request", "sing", "identity"}
+    ALLOWED_INTENTS = {"chat", "comfort", "question", "continuation", "memory", "request", "sing", "identity",
+                       USER_RECALL_INTENT}
     ALLOWED_TOPICS = {"general", "music", "study", "work", "emotion", "profile", "stream"}
     ALLOWED_MOTIONS = {"idle", "soft_idle", "smile_nod", "thinking", "excited_wave", "serious_still"}
 
@@ -21,7 +22,7 @@ class StateNormalizer:
         if confidence >=1.0:
             confidence = 1.0
 
-        context_summary = output.context_summary.strip() or "当前输入需要常规回复。"
+        context_summary = output.context_summary.strip()
         reasoning = output.reasoning.strip() or "state_model_normalize"
 
         return StateInferenceOutput(

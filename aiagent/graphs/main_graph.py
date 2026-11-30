@@ -484,6 +484,7 @@ class MainRunner:
                 user_name=event.user_name,
                 state_result=state["state_result"],# type: ignore
                 persona_runtime=state["persona_runtime"],# type: ignore
+                history=state.get("history", []),
             )
         except Exception as exc:
             raise_if_shared_state_error(exc)
@@ -724,8 +725,9 @@ class MainRunner:
             clean_user_text,
             "",
             "[系统视觉分析结果]",
-            "用户已经上传了图片。下面的视觉分析结果来自 vision_graph，回复时必须把它当作已经看到图片后的上下文使用。",
-            "如果视觉分析中有 recognized_characters，请优先根据该字段回答角色身份。",
+            "用户已经上传了图片。以下是本轮可用的视觉上下文，只使用其中有依据的内容，不代表每个通道都已成功识别。",
+            "先以用户原话判断是在分享、提问还是继续话题，不把上传图片默认当成识别角色的请求。",
+            "用户询问角色身份时，依据已确认角色作答；候选仅供保守参考，不能冒充确认。",
             "如果 vision_graph 标记为不确定，请用保守语气，不要强行确认。",
             "",
             clean_vision_context or "视觉分析未返回有效上下文。",

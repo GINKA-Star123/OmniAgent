@@ -69,6 +69,14 @@ data/live2d/
 data/characters/*
 !data/characters/README.md
 
+# 内部过程文档：v1.x 交付记录、运维手册、移动端联调手册、评测与人设素材，均不入仓。
+docs/v1.0/
+docs/v1.2/
+docs/operations/
+docs/quality/
+docs/mobile-3-terminal-startup.md
+docs/mobile-backend-test-playbook.md
+
 # ===== 7. 前端部分（绝不入仓）=====
 apps/desktop_qt
 apps/flutter_client

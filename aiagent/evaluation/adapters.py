@@ -99,6 +99,16 @@ class PersonaInput(StrictModel):
     turns: list[str] = Field(min_length=1)
     apply_guard: bool = True
     fact_scope: Literal["last_answer", "trajectory"] = "last_answer"
+    driver: Literal["component", "dialogue_graph"] = "component"
+    planner_instruction_mode: Literal["planned", "omit"] = "planned"
+
+    @model_validator(mode="after")
+    def valid_driver(self):
+        if self.driver != "dialogue_graph" and self.planner_instruction_mode != "planned":
+            raise ValueError("planner_instruction_mode requires dialogue_graph")
+        if self.driver == "dialogue_graph" and not self.apply_guard:
+            raise ValueError("dialogue_graph uses the production persona guard")
+        return self
 
 
 class GraphInput(StrictModel):
@@ -248,6 +258,11 @@ def vision_policy_observation(params: VisionPolicyInput) -> Observation:
 
 
 def persona_observation(params: PersonaInput) -> Observation:
+    if params.driver == "dialogue_graph":
+        from aiagent.evaluation.persona_dialogue import dialogue_observation
+
+        return dialogue_observation(params)
+
     from langchain_core.messages import AIMessage, HumanMessage
 
     from aiagent.persona.persona_models import PersonaConfig

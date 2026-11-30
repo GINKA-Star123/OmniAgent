@@ -31,7 +31,10 @@ class GPTSoVITSClient:
             raise RuntimeError("GPT_SOVITS_REF_AUDIO_PATH is not configured.")
 
         if not Path(self.ref_audio_path).exists():
-            raise RuntimeError(f"Reference audio not found: {self.ref_audio_path}")
+            self.logger.warning(
+                "reference audio not found on this host: %s (cross-host deployment)",
+                self.ref_audio_path,
+            )
 
         payload = {
             "text": text,

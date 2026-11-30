@@ -4,10 +4,10 @@ from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
-from aiagent.cognition.planner_normalizer import PlannerNormalizer
+from aiagent.cognition.planner_normalizer import USER_RECALL_REPLY_INSTRUCTION, PlannerNormalizer
 from aiagent.cognition.planner_prompt import PlannerPromptBuilder
 from aiagent.cognition.planner_reply import ReplyPlanner
-from aiagent.graphs.graph_model import PlannerGraphInput, PlannerGraphResult, PlannerInferenceOutput
+from aiagent.graphs.graph_model import USER_RECALL_INTENT, PlannerGraphInput, PlannerGraphResult, PlannerInferenceOutput
 from aiagent.graphs.metadata_utils import mark_stage_done, now_perf
 from aiagent.persona.persona_runtime import PersonaRuntime
 
@@ -58,6 +58,7 @@ class PlannerRunner:
             motion_hint=graph_input.motion_hint,
             context_summary=graph_input.context_summary,
             persona_runtime=persona_runtime,
+            history=graph_input.history,
         )
 
         metadata = mark_stage_done(
@@ -97,11 +98,15 @@ class PlannerRunner:
     def _normalize_plan_node(self, state: PlannerGraphState) -> PlannerGraphState:
         started_at = now_perf()
         normalized = self.planner_normalizer.normalize(state["output"]) # type: ignore
+        user_recall = state["input"].intent == USER_RECALL_INTENT
+        if user_recall:
+            normalized = normalized.model_copy(update={"reply_instruction": USER_RECALL_REPLY_INSTRUCTION})
         metadata = mark_stage_done(
             dict(state.get("metadata", {})),
             "planner_normalization",
             started_at,
             planner_normalization="hybrid",
+            planner_reply_instruction_source="user_recall_policy" if user_recall else "default_plan",
         )
 
         return {
@@ -115,11 +120,13 @@ class PlannerRunner:
         user_name: str,
         state_result,
         persona_runtime: PersonaRuntime,
+        history: list[str] | None = None,
     ) -> PlannerGraphResult:
         started_at = now_perf()
         graph_input = PlannerGraphInput(
             user_text=user_text,
             user_name=user_name,
+            history=history or [],
             emotion=state_result.emotion,
             intent=state_result.intent,
             topic=state_result.topic,

@@ -36,7 +36,9 @@ def test_production_example_keeps_character_and_warmth_without_fake_facts():
     assert "不为维持对话每轮反问" in prompt
     assert "如实说明" in prompt
     assert "事实与安全" in prompt
-    for unverified in ("川菜", "左撇子", "死鱼眼", "绫形diamond"):
+    for fixed_trait in ("《三体》", "左撇子", "怕鱼眼"):
+        assert fixed_trait in persona.identity.background
+    for unverified in ("川菜", "绫形diamond"):
         assert unverified not in persona.identity.model_dump_json()
 
 
@@ -129,11 +131,12 @@ def test_old_bot_flavor_keeps_warmth_and_curiosity_but_not_random_life_claims():
     assert "温柔灵动、热情活泼" in text
     assert "天依" in text
     assert "苦命鸳鸯" in config.style.avoid_phrases
-    assert "不捏造她最近练歌" in config.behavior.chat_strategy
+    assert config.behavior.allow_fictional_daily_life is True
+    assert "轻量虚构趣事" in config.behavior.chat_strategy
     assert "用户觉得烦时收住" in config.behavior.chat_strategy
     assert "state_probability" not in text
     assert "计科学生" not in text
-    assert "先有一点真实反应" in config.style.tone
+    assert "反应落在对方提到的具体细节里" in config.style.tone
 
 
 def test_final_prompt_keeps_style_but_factual_policy_still_has_priority():
@@ -151,9 +154,9 @@ def test_final_prompt_keeps_style_but_factual_policy_still_has_priority():
 
 
 @pytest.mark.parametrize("scenario,markers", [
-    ("真诚夸奖", ("哎呀", "开心")),
+    ("真诚夸奖", ("爱听",)),
     ("分享好心情", ("高兴",)),
-    ("被起哄", ("得意",)),
+    ("被起哄", ("再夸", "飘")),
     ("用户不想继续", ("不逗你",)),
 ])
 def test_scene_examples_have_distinct_reactions_not_one_service_template(scenario, markers):

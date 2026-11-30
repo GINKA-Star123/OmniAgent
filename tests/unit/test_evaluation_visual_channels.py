@@ -87,7 +87,10 @@ def test_behavior_only_repair_restates_exact_id_sets_without_changing_scores(mon
 def test_production_and_component_generation_share_the_same_field_policy():
     data = LLMGraphInput(thread_id="fixture", user_text="星桥的声源是谁？",
                          reply_instruction="列举全部声库历史", retrieved_context=["声源：桥声"])
-    runtime = SimpleNamespace(build_system_prompt=lambda: "保持角色语气")
+    runtime = SimpleNamespace(
+        build_system_prompt=lambda: "保持角色语气",
+        build_roleplay_boundary_prompt=lambda: "事实问题以证据为准。",
+    )
     prompt = LLMRunner._build_final_system_prompt(SimpleNamespace(), data, runtime, {})
     assert RAG_FACT_RULES in RAG_GENERATION_PROMPT
     assert "使用 ASCII 半角 [证据ID]" in RAG_GENERATION_PROMPT

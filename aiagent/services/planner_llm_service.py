@@ -6,6 +6,7 @@ from typing import Any
 
 import httpx
 
+from aiagent.cognition.planner_normalizer import DEFAULT_REPLY_INSTRUCTION
 from aiagent.graphs.graph_model import PlannerInferenceOutput
 from config.providers import PlannerProvider
 from config.settings import Settings
@@ -158,7 +159,7 @@ class PlannerLLMService:
             target_emotion="neutral",
             target_motion="idle",
             target_expression="neutral",
-            reply_instruction="自然接住当前输入，给出符合角色口吻的实时回复。",
+            reply_instruction=DEFAULT_REPLY_INSTRUCTION,
             reasoning="fallback_plan",
             confidence=0.2,
             should_retrieve=False,

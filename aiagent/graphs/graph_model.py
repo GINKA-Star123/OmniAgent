@@ -8,6 +8,7 @@ from pydantic import AliasChoices, BaseModel, Field
 from aiagent.knowledge.fact_answer import GroundedFactAnswer
 
 NO_LONG_TERM_MEMORY_TEXT = "无长期记忆。"
+USER_RECALL_INTENT = "user_recall"
 VISION_ANALYZE_SCHEMA_VERSION = "1.1"
 
 class StateGraphInput(BaseModel):
@@ -48,6 +49,7 @@ class StateGraphResult(BaseModel):
 class PlannerGraphInput(BaseModel):
     user_text: str
     user_name: str = "guest"
+    history: list[str] = Field(default_factory=list)
 
     emotion: str
     intent: str

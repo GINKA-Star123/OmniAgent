@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from pydantic import AliasChoices, BaseModel, Field
+from typing import Annotated
+
+from pydantic import AliasChoices, BaseModel, Field, StringConstraints
 
 
 class PersonaIdentity(BaseModel):
@@ -32,6 +34,7 @@ class PersonaRules(BaseModel):
     safety:list[str] = Field(default_factory=list)
 
 class PersonaBehavior(BaseModel):
+    allow_fictional_daily_life: bool = False
     comfort_strategy : str =""
     chat_strategy : str = ""
     question_strategy : str = ""
@@ -59,6 +62,9 @@ class PersonaDialogueExample(BaseModel):
 class PersonaPrompts(BaseModel):
     system_identity_prefix:str = "你就是如下角色"
     planner_task_prefix:str = "请先决定这一轮应该如何回应，再给出回复约束。"
+    performance_anchors: list[
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=240)]
+    ] = Field(default_factory=list, max_length=8)
     dialogue_examples: list[PersonaDialogueExample] = Field(default_factory=list, max_length=12)
 
 class PersonaConfig(BaseModel):

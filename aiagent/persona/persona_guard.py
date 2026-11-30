@@ -49,7 +49,10 @@ class PersonaGuard:
             result = result[len(greeting):].lstrip()
             reasons.append("softened_cold_phrase:service_greeting")
 
-        result = self._trim_repeated_prefix(result)
+        trimmed = self._trim_repeated_prefix(result)
+        if trimmed != result:
+            reasons.append("trimmed_repeated_prefix")
+        result = trimmed
 
         return PersonaGuardResult(
             text=result.strip(),
@@ -87,6 +90,6 @@ class PersonaGuard:
         prefixes = ["阿绫觉得，", "阿绫认为，", "嗯，"]
         for prefix in prefixes:
             doubled = prefix + prefix
-            while doubled in text:
-                text = text.replace(doubled, prefix)
+            while text.startswith(doubled):
+                text = text[len(prefix):]
         return text

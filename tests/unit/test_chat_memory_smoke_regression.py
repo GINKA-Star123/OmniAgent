@@ -78,7 +78,10 @@ def test_planner_cannot_turn_a_date_lookup_into_a_music_query():
 def test_production_prompt_prioritizes_facts_and_minimal_answer_over_planner():
     data = LLMGraphInput(thread_id="test", user_text="生日是几月几日？", reply_instruction="展开所有声库历史",
                          retrieved_context=["来源: 星桥.md\n### 基本资料\n生日：9月17日"])
-    runtime = SimpleNamespace(build_system_prompt=lambda: "保持角色语气")
+    runtime = SimpleNamespace(
+        build_system_prompt=lambda: "保持角色语气",
+        build_roleplay_boundary_prompt=lambda: "事实问题以证据为准。",
+    )
     prompt = LLMRunner._build_final_system_prompt(SimpleNamespace(), data, runtime, {})
     for rule in ("只回答用户明确询问的事实", "生日不等于产品发布日", "优先于角色风格与回复规划",
                  "不得覆盖用户当前任务", "来源: 星桥.md", "不能把局部未检索到说成全部资料都没有"):
