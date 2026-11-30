@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from textwrap import indent
 
@@ -19,7 +19,6 @@ from aiagent.persona.persona_models import PersonaConfig, PersonaDialogueExample
 from aiagent.persona.persona_runtime import PersonaRuntime
 from aiagent.services.llm_service import LLMService
 from config.settings import Settings
-
 
 PARTICIPATION_CUE = (
     "普通闲聊的接话落点：你正和对方一起聊这件事，不是在旁边为这段经历写评语。"
@@ -200,7 +199,7 @@ def run_probe(*, persona: PersonaRuntime, service: LLMService, output: Path,
             stream.flush()
 
         emit({"kind": "manifest", "scope": "fixed_final_prompt_probe",
-              "created_utc": datetime.now(timezone.utc).isoformat(),
+              "created_utc": datetime.now(UTC).isoformat(),
               "persona_sha256": digest(persona.config.model_dump(mode="json")),
               "probes_sha256": digest([vars(probe) for probe in probes]),
               "cue_sha256": digest(PARTICIPATION_CUE),

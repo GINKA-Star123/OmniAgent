@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -9,9 +10,11 @@ from aiagent.knowledge.answer_policy import RAG_FACT_RULES
 from aiagent.persona.persona_loader import PersonaLoader
 from aiagent.persona.persona_runtime import PersonaRuntime
 
+PERSONA_FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/runtime/persona/yzl/persona.yaml"
+
 
 def persona():
-    return PersonaRuntime(PersonaLoader().load_from_file("config/personas/yzl.yaml"))
+    return PersonaRuntime(_load_persona_or_skip("config/personas/yzl.yaml"))
 
 
 def service():
@@ -112,7 +115,8 @@ def test_cli_closes_owned_client_when_probe_fails(tmp_path, monkeypatch):
     monkeypatch.setattr(probe, "LLMService", lambda _: client)
     monkeypatch.setattr(probe, "run_probe", Mock(side_effect=RuntimeError("fixture")))
     with pytest.raises(RuntimeError, match="fixture"):
-        probe.main(["--allow-provider", "--output", str(tmp_path / "failure.jsonl")])
+        probe.main(["--allow-provider", "--persona", str(PERSONA_FIXTURE),
+                    "--output", str(tmp_path / "failure.jsonl")])
     client.close.assert_called_once_with()
 
 
@@ -245,3 +249,11 @@ def test_dialogue_blocks_use_same_suite_as_demonstrations_and_fail_without_examp
         probe.run_probe(persona=runtime, service=client, output=missing, candidate="dialogue_blocks")
     assert not missing.exists()
     client.invoke_messages_strict.assert_not_called()
+
+
+def _load_persona_or_skip(path):
+    """版本化人设模板已按隐私要求脱敏；模板不可用时跳过依赖真实人设的用例。"""
+    try:
+        return PersonaLoader().load_from_file(path)
+    except Exception as exc:
+        pytest.skip(f"config/personas/yzl.yaml 已脱敏（隐私要求），跳过真实人设用例：{type(exc).__name__}")

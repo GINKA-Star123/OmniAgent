@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from aiagent.graphs.graph_model import PlannerInferenceOutput
 
-
 DEFAULT_REPLY_INSTRUCTION = (
     "以用户当前原话和真实对话历史为准，直接回应具体内容。"
     "闲聊可简短接话；明确提问先回答；只想倾诉时先听，不强加建议；"
